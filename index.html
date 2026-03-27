@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MICA — Dashboard Cartera Activa</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:   #0D6B56;
+  --teal2:  #1A9A78;
+  --teal3:  #5ECAA5;
+  --teal4:  #A8E6D5;
+  --blue:   #1A5FA5;
+  --blue2:  #3588DD;
+  --blue3:  #85B7EB;
+  --blue4:  #C4DCF5;
+  --purple: #534AB7;
+  --purple2:#7F77DD;
+  --purple3:#AFA9EC;
+  --purple4:#D8D5F6;
+  --red:    #C62828;
+  --amber:  #B07A12;
+  --gray:   #888780;
+  --bg:     #F4F3EF;
+  --surface:#FFFFFF;
+  --border: #E4E2DB;
+  --text:   #1A1917;
+  --muted:  #706E69;
+  --hint:   #A8A5A0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:56px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:28px;height:28px;background:var(--teal);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-mark span{font-family:'DM Mono',monospace;font-size:11px;color:#fff;font-weight:500}
+.logo-name{font-size:14px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--muted);margin-left:4px}
+.corte{font-size:11px;color:var(--hint);font-family:'DM Mono',monospace}
+
+/* ── MAIN TABS ── */
+.main-tabs{
+  display:flex;gap:0;padding:0 2rem;
+  background:var(--surface);border-bottom:1px solid var(--border);
+}
+.main-tabs button{
+  padding:12px 20px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;
+  border:none;background:transparent;color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;
+}
+.main-tabs button:hover{color:var(--text)}
+.main-tabs button.active-g{color:var(--teal);border-bottom-color:var(--teal)}
+.main-tabs button.active-m{color:var(--blue);border-bottom-color:var(--blue)}
+.main-tabs button.active-p{color:var(--purple);border-bottom-color:var(--purple)}
+.main-tabs button.active-c{color:var(--teal);border-bottom-color:var(--teal)}
+
+/* ── CONTENT ── */
+.content{max-width:1280px;margin:0 auto;padding:1.5rem 2rem 3rem}
+.seg{display:none}.seg.active{display:block}
+
+/* ── SUB TABS ── */
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.stabs button{
+  font-size:11px;font-family:'DM Sans',sans-serif;padding:5px 14px;
+  border-radius:20px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);cursor:pointer;transition:all .15s;
+}
+.stabs button:hover{border-color:var(--hint)}
+.stabs button.sa{background:var(--teal);color:#fff;border-color:var(--teal)}
+.stabs button.sb{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stabs button.sc{background:var(--purple);color:#fff;border-color:var(--purple)}
+.panel{display:none}.panel.active{display:block}
+
+/* ── KPI ROW ── */
+.krow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:1.5rem}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.kl{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.kv{font-size:22px;font-weight:600;line-height:1}
+.ks{font-size:11px;color:var(--hint);margin-top:4px}
+.kv.teal{color:var(--teal)}.kv.blue{color:var(--blue)}.kv.purple{color:var(--purple)}
+.kv.red{color:var(--red)}.kv.gray{color:var(--gray)}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.full{grid-column:1/-1}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.ct{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+
+/* ── LEGEND ── */
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:11px;color:var(--muted)}
+.ld{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle}
+
+/* ── COMPARISON TABLE ── */
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cmp-table th{padding:10px 14px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:var(--bg);color:var(--muted);border-bottom:1px solid var(--border)}
+.cmp-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-table td.metric{color:var(--muted);font-size:11px}
+.cmp-table td.vm{color:var(--blue);font-weight:600}
+.cmp-table td.vp{color:var(--purple);font-weight:600}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10px;font-weight:600}
+.bm{background:#E6F1FB;color:var(--blue)}.bp{background:#EEEDFE;color:var(--purple)}.bn{background:#F0F0EE;color:var(--gray)}
+
+/* ── INSIGHT CARDS ── */
+.insight{
+  background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--teal);
+  border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:10px;
+  font-size:12px;line-height:1.6;color:var(--text)
+}
+.insight b{font-weight:600;color:var(--teal)}
+.insight.blue{border-left-color:var(--blue)}.insight.blue b{color:var(--blue)}
+.insight.red{border-left-color:var(--red)}.insight.red b{color:var(--red)}
+.insight.amber{border-left-color:var(--amber)}.insight.amber b{color:var(--amber)}
+
+/* ── SECTION LABEL ── */
+.sec-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:1.5rem 0 .75rem;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* ── STAT MINI GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-mini{text-align:center;padding:10px;background:var(--bg);border-radius:8px}
+.stat-mini-v{font-size:17px;font-weight:600}
+.stat-mini-l{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* ── RATE BARS ── */
+.rate-bar{margin-bottom:12px}
+.rate-bar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+.rate-bar-track{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.rate-bar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+
+@media(max-width:768px){
+  .krow{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .content{padding:1rem}
+  .topbar,.main-tabs{padding:0 1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark"><span>M</span></div>
+    <span class="logo-name">MICA</span>
+    <span class="logo-sub">Cartera Activa</span>
+  </div>
+  <span class="corte">Corte: 26 Mar 2026</span>
+</div>
+
+<div class="main-tabs">
+  <button class="active-g" onclick="showSeg('g',this,'active-g')">General</button>
+  <button onclick="showSeg('m',this,'active-m')">MICA</button>
+  <button onclick="showSeg('p',this,'active-p')">Punto y Paz</button>
+  <button onclick="showSeg('c',this,'active-c')">Comparativo</button>
+</div>
+
+<div class="content">
+  <div id="seg-g" class="seg active"></div>
+  <div id="seg-m" class="seg"></div>
+  <div id="seg-p" class="seg"></div>
+  <div id="seg-c" class="seg"></div>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+const D={
+g:{col:'var(--teal)',col2:'var(--teal2)',col3:'var(--teal3)',cls:'sa',kvcls:'teal',
+  activa_n:751,activa_monto:13632316,hist_n:833,ta_n:113,lost_n:162,
+  tkt_avg:18152,tkt_med:15000,tkt_mn:1308,tkt_mx:165000,sla_avg:13.9,sla_med:6,
+  pt:[{l:'Integral',n:478,m:8132153},{l:'Jurídica',n:180,m:3779388},{l:'Premium',n:93,m:1720775}],
+  ag:[{a:'Avalo',n:133,m:3227394},{a:'AKA',n:127,m:1496971},{a:'Grupo Arvi',n:26,m:370350},{a:'Tu lugar t.e.',n:19,m:295922},{a:'Carlos Ortiz',n:10,m:129797},{a:'ZuProteccion',n:9,m:424989},{a:'Urbaunidad',n:8,m:160190},{a:'En Casa',n:7,m:179600},{a:'Berber RE',n:7,m:59900},{a:'Rentas.com',n:5,m:72450}],
+  br:[{b:'Lorena Espinoza',n:66,m:915074},{b:'Catalina Coronel',n:41,m:489614},{b:'Alejandro Kuri P.',n:34,m:382431},{b:'Bonaly Acosta V.',n:28,m:702650},{b:'Frida S. Granillo',n:25,m:363350},{b:'Ricardo Hernandez',n:23,m:277287},{b:'Salomón Contreras',n:23,m:295548},{b:'Link Home Jackie',n:17,m:242450},{b:'Cinthya Del Portillo',n:15,m:260527},{b:'ALEJANDRA Cortés',n:12,m:130946}],
+  tkt_pt:[{l:'Integral',avg:17013,med:13441},{l:'Jurídica',avg:20997,med:17125},{l:'Premium',avg:18503,med:16000}],
+  sla_bkt:[{b:'Mismo día',n:125},{b:'1-3d',n:206},{b:'4-7d',n:209},{b:'8-14d',n:161},{b:'15-30d',n:111},{b:'31-60d',n:57},{b:'>60d',n:39}],
+  sla_pt:[{l:'Integral',avg:15.1,med:6},{l:'Jurídica',avg:10.4,med:5},{l:'Premium',avg:11.0,med:5}],
+  monthly:[{m:'Mar 23',c:0,f:1},{m:'Abr 23',c:0,f:2},{m:'May 23',c:5,f:3},{m:'Jun 23',c:7,f:6},{m:'Jul 23',c:3,f:9},{m:'Ago 23',c:20,f:13},{m:'Sep 23',c:24,f:27},{m:'Oct 23',c:19,f:27},{m:'Nov 23',c:23,f:31},{m:'Dic 23',c:33,f:26},{m:'Ene 24',c:18,f:31},{m:'Feb 24',c:47,f:29},{m:'Mar 24',c:33,f:38},{m:'Abr 24',c:39,f:30},{m:'May 24',c:46,f:34},{m:'Jun 24',c:29,f:20},{m:'Jul 24',c:48,f:51},{m:'Ago 24',c:46,f:25},{m:'Sep 24',c:31,f:36},{m:'Oct 24',c:19,f:26},{m:'Nov 24',c:42,f:48},{m:'Dic 24',c:28,f:28},{m:'Ene 25',c:40,f:34},{m:'Feb 25',c:22,f:18},{m:'Mar 25',c:50,f:41},{m:'Abr 25',c:34,f:28},{m:'May 25',c:56,f:42},{m:'Jun 25',c:101,f:67},{m:'Jul 25',c:139,f:113},{m:'Ago 25',c:105,f:71},{m:'Sep 25',c:97,f:82},{m:'Oct 25',c:80,f:80},{m:'Nov 25',c:66,f:61},{m:'Dic 25',c:82,f:57},{m:'Ene 26',c:86,f:67},{m:'Feb 26',c:79,f:60},{m:'Mar 26',c:98,f:66}],
+  ta_yr:[{y:'2023',n:1},{y:'2024',n:26},{y:'2025',n:61},{y:'2026',n:24}],
+  ta_ag:[{a:'Soy Rumi',n:31},{a:'AKA',n:21},{a:'Avalo',n:7},{a:'Grupo Arvi',n:2},{a:'Otros',n:4}],
+  ta_pt:[{l:'Integral',n:36},{l:'Jurídica',n:10},{l:'Premium',n:11}],
+  ta_dur:11.9,ta_tkt:13696,
+  lost_r:[{r:'Otro',n:65},{r:'No continuó',n:39},{r:'Duplicada',n:28},{r:'No se firmó',n:15},{r:'Inq. desistió',n:8},{r:'Sol. agencia',n:4}],
+  lost_ag:[{a:'AKA',n:38},{a:'Avalo',n:19},{a:'En Casa',n:5},{a:'Soy Rumi',n:5},{a:'Grupo Arvi',n:4}],
+  lost_pt:[{l:'Integral',n:88},{l:'Jurídica',n:25},{l:'Premium',n:20}],
+  lost_dias:323,lost_tkt:21508},
+
+m:{col:'var(--blue)',col2:'var(--blue2)',col3:'var(--blue3)',cls:'sb',kvcls:'blue',
+  activa_n:614,activa_monto:10356972,hist_n:696,ta_n:106,lost_n:142,
+  tkt_avg:16868,tkt_med:13057,tkt_mn:1308,tkt_mx:165000,sla_avg:14.7,sla_med:6,
+  pt:[{l:'Integral',n:422,m:6792035},{l:'Jurídica',n:104,m:1950805},{l:'Premium',n:88,m:1614132}],
+  ag:[{a:'AKA',n:127,m:1496971},{a:'Grupo Arvi',n:26,m:370350},{a:'Tu lugar t.e.',n:19,m:295922},{a:'Carlos Ortiz',n:10,m:129797},{a:'ZuProteccion',n:9,m:424989},{a:'Urbaunidad',n:8,m:160190},{a:'En Casa',n:7,m:179600},{a:'Berber RE',n:7,m:59900},{a:'Rentas.com',n:5,m:72450},{a:'Soy Rumi',n:4,m:61544}],
+  br:[{b:'Lorena Espinoza',n:66,m:915074},{b:'Catalina Coronel',n:41,m:489614},{b:'Alejandro Kuri P.',n:34,m:382431},{b:'Frida S. Granillo',n:25,m:363350},{b:'Ricardo Hernandez',n:23,m:277287},{b:'Salomón Contreras',n:23,m:295548},{b:'Link Home Jackie',n:17,m:242450},{b:'Cinthya Del Portillo',n:15,m:260527},{b:'Mirna Olivares',n:12,m:113380},{b:'Isaac D. Mendiola',n:12,m:210025}],
+  tkt_pt:[{l:'Integral',avg:16095,med:12625},{l:'Jurídica',avg:18758,med:12875},{l:'Premium',avg:18342,med:16000}],
+  sla_bkt:[{b:'Mismo día',n:109},{b:'1-3d',n:171},{b:'4-7d',n:178},{b:'8-14d',n:126},{b:'15-30d',n:94},{b:'31-60d',n:50},{b:'>60d',n:37}],
+  sla_pt:[{l:'Integral',avg:15.5,med:6},{l:'Jurídica',avg:11.2,med:5},{l:'Premium',avg:11.3,med:5}],
+  monthly:[{m:'Mar 23',c:0,f:1},{m:'Abr 23',c:0,f:2},{m:'May 23',c:5,f:3},{m:'Jun 23',c:7,f:6},{m:'Jul 23',c:3,f:9},{m:'Ago 23',c:20,f:13},{m:'Sep 23',c:24,f:27},{m:'Oct 23',c:19,f:27},{m:'Nov 23',c:23,f:31},{m:'Dic 23',c:33,f:26},{m:'Ene 24',c:18,f:31},{m:'Feb 24',c:47,f:29},{m:'Mar 24',c:33,f:38},{m:'Abr 24',c:39,f:30},{m:'May 24',c:46,f:34},{m:'Jun 24',c:29,f:20},{m:'Jul 24',c:48,f:51},{m:'Ago 24',c:46,f:25},{m:'Sep 24',c:31,f:36},{m:'Oct 24',c:19,f:26},{m:'Nov 24',c:42,f:48},{m:'Dic 24',c:28,f:28},{m:'Ene 25',c:40,f:34},{m:'Feb 25',c:22,f:18},{m:'Mar 25',c:50,f:41},{m:'Abr 25',c:34,f:28},{m:'May 25',c:52,f:41},{m:'Jun 25',c:63,f:46},{m:'Jul 25',c:84,f:64},{m:'Ago 25',c:83,f:47},{m:'Sep 25',c:75,f:62},{m:'Oct 25',c:66,f:63},{m:'Nov 25',c:63,f:57},{m:'Dic 25',c:81,f:55},{m:'Ene 26',c:83,f:64},{m:'Feb 26',c:77,f:58},{m:'Mar 26',c:96,f:65}],
+  ta_yr:[{y:'2023',n:1},{y:'2024',n:26},{y:'2025',n:61},{y:'2026',n:17}],
+  ta_ag:[{a:'Soy Rumi',n:31},{a:'AKA',n:21},{a:'Grupo Arvi',n:2},{a:'Otros',n:6}],
+  ta_pt:[{l:'Integral',n:34},{l:'Jurídica',n:6},{l:'Premium',n:10}],
+  ta_dur:11.9,ta_tkt:12857,
+  lost_r:[{r:'Otro',n:53},{r:'No continuó',n:35},{r:'Duplicada',n:28},{r:'No se firmó',n:14},{r:'Inq. desistió',n:7},{r:'Sol. agencia',n:4}],
+  lost_ag:[{a:'AKA',n:38},{a:'En Casa',n:5},{a:'Soy Rumi',n:5},{a:'Grupo Arvi',n:4},{a:'Otros',n:6}],
+  lost_pt:[{l:'Integral',n:81},{l:'Jurídica',n:14},{l:'Premium',n:18}],
+  lost_dias:335,lost_tkt:20900},
+
+p:{col:'var(--purple)',col2:'var(--purple2)',col3:'var(--purple3)',cls:'sc',kvcls:'purple',
+  activa_n:137,activa_monto:3275344,hist_n:137,ta_n:7,lost_n:20,
+  tkt_avg:23907,tkt_med:20000,tkt_mn:5000,tkt_mx:140000,sla_avg:9.9,sla_med:6,
+  pt:[{l:'Jurídica',n:76,m:1828583},{l:'Integral',n:56,m:1340118},{l:'Premium',n:5,m:106643}],
+  ag:[{a:'Avalo',n:133,m:3227394},{a:'Rentas Ok',n:4,m:47950}],
+  br:[{b:'Bonaly Acosta V.',n:28,m:702650},{b:'Valeria Montelongo',n:7,m:145000},{b:'Ariana Escamilla',n:6,m:96750},{b:'Oscar J. Lozano',n:5,m:147500},{b:'Walter Treviño',n:4,m:104000},{b:'Diana Avila',n:4,m:99000},{b:'Gerardo Arredondo',n:4,m:83300},{b:'Sofia C. Guerra',n:4,m:92000},{b:'Natalia Leal',n:3,m:39921},{b:'Irma Quiroga',n:3,m:35000}],
+  tkt_pt:[{l:'Integral',avg:23931,med:19400},{l:'Jurídica',avg:24060,med:21000},{l:'Premium',avg:21329,med:15000}],
+  sla_bkt:[{b:'Mismo día',n:16},{b:'1-3d',n:35},{b:'4-7d',n:31},{b:'8-14d',n:35},{b:'15-30d',n:17},{b:'31-60d',n:7},{b:'>60d',n:2}],
+  sla_pt:[{l:'Integral',avg:11.1,med:8},{l:'Jurídica',avg:9.3,med:5},{l:'Premium',avg:5.5,med:4}],
+  monthly:[{m:'May 25',c:4,f:1},{m:'Jun 25',c:38,f:21},{m:'Jul 25',c:55,f:49},{m:'Ago 25',c:22,f:24},{m:'Sep 25',c:22,f:20},{m:'Oct 25',c:14,f:17},{m:'Nov 25',c:3,f:4},{m:'Dic 25',c:1,f:2},{m:'Ene 26',c:3,f:3},{m:'Feb 26',c:2,f:2},{m:'Mar 26',c:2,f:1}],
+  ta_yr:[{y:'2026',n:7}],
+  ta_ag:[{a:'Avalo',n:7}],
+  ta_pt:[{l:'Integral',n:2},{l:'Jurídica',n:4},{l:'Premium',n:1}],
+  ta_dur:12.1,ta_tkt:26403,
+  lost_r:[{r:'Otro',n:12},{r:'No continuó',n:4},{r:'Prueba/test',n:2},{r:'Inq. desistió',n:1},{r:'No se firmó',n:1}],
+  lost_ag:[{a:'Avalo',n:19},{a:'Rentas Ok',n:1}],
+  lost_pt:[{l:'Jurídica',n:11},{l:'Integral',n:7},{l:'Premium',n:2}],
+  lost_dias:241,lost_tkt:25825}
+};
+
+// ── HELPERS ─────────────────────────────────────────────────────────────────
+const fmtM=v=>'$'+Math.round(v).toLocaleString('es-MX');
+const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+(v/1e3).toFixed(0)+'K';
+const charts={};
+function mk(id,type,labels,datasets,extra={}){
+  if(charts[id]){charts[id].destroy();delete charts[id];}
+  const el=document.getElementById(id);
+  if(!el)return;
+  charts[id]=new Chart(el,{type,data:{labels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},...extra}});
+}
+
+// ── COLORS PER SEGMENT ───────────────────────────────────────────────────────
+const PC={
+  g:['#0D6B56','#1A9A78','#5ECAA5','#A8E6D5','#888780'],
+  m:['#1A5FA5','#3588DD','#85B7EB','#C4DCF5','#888780'],
+  p:['#534AB7','#7F77DD','#AFA9EC','#D8D5F6','#888780']
+};
+
+// ── RENDER CHARTS ────────────────────────────────────────────────────────────
+function renderCharts(sk, panelId){
+  const d=D[sk]; const p=PC[sk];
+  const barY={indexAxis:'y',scales:{x:{ticks:{font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}};
+
+  function vis(pid){ return !panelId||panelId===pid; }
+
+  // RESUMEN
+  if(vis('resumen')){
+    mk('c-'+sk+'-r-pt','doughnut',d.pt.map(x=>x.l),[{data:d.pt.map(x=>x.n),backgroundColor:p,borderWidth:0}],{cutout:'65%'});
+    mk('c-'+sk+'-r-ag','bar',d.ag.slice(0,6).map(x=>x.a),[{data:d.ag.slice(0,6).map(x=>x.n),backgroundColor:d.ag.slice(0,6).map((_,i)=>p[Math.min(i,4)]),borderWidth:0,borderRadius:4}],{scales:{x:{ticks:{font:{size:9},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+    mk('c-'+sk+'-r-br','bar',d.br.slice(0,6).map(x=>x.b),[{data:d.br.slice(0,6).map(x=>x.n),backgroundColor:p[0],borderWidth:0,borderRadius:4}],{...barY});
+  }
+  // PROTECCIÓN
+  if(vis('proteccion')){
+    mk('c-'+sk+'-pt-n','doughnut',d.pt.map(x=>x.l),[{data:d.pt.map(x=>x.n),backgroundColor:p,borderWidth:0}],{cutout:'65%'});
+    mk('c-'+sk+'-pt-m','doughnut',d.pt.map(x=>x.l),[{data:d.pt.map(x=>x.m),backgroundColor:p,borderWidth:0}],{cutout:'65%',plugins:{tooltip:{callbacks:{label:r=>' '+r.label+': '+fmtK(r.raw)}}}});
+    mk('c-'+sk+'-pt-tkt','bar',d.tkt_pt.map(x=>x.l),[{label:'Prom',data:d.tkt_pt.map(x=>x.avg),backgroundColor:p[0],borderWidth:0,borderRadius:4},{label:'Med',data:d.tkt_pt.map(x=>x.med),backgroundColor:p[2],borderWidth:0,borderRadius:4}],{scales:{y:{ticks:{callback:v=>fmtK(v),font:{size:10},color:'#888780'}},x:{ticks:{font:{size:11},color:'#888780'}}}});
+  }
+  // AGENCIA
+  if(vis('agencia')){
+    mk('c-'+sk+'-ag-n','bar',d.ag.map(x=>x.a),[{data:d.ag.map(x=>x.n),backgroundColor:d.ag.map((_,i)=>p[Math.min(i<2?0:i<4?1:2,4)]),borderWidth:0,borderRadius:4}],{...barY});
+    mk('c-'+sk+'-ag-m','bar',d.ag.map(x=>x.a),[{data:d.ag.map(x=>x.m),backgroundColor:d.ag.map((_,i)=>p[Math.min(i<2?0:i<4?1:2,4)]),borderWidth:0,borderRadius:4}],{...barY,scales:{x:{ticks:{callback:v=>fmtK(v),font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+  }
+  // BROKERS
+  if(vis('brokers')){
+    mk('c-'+sk+'-br-n','bar',d.br.map(x=>x.b),[{data:d.br.map(x=>x.n),backgroundColor:d.br.map((_,i)=>p[Math.min(i<3?0:i<6?1:2,4)]),borderWidth:0,borderRadius:4}],{...barY});
+    mk('c-'+sk+'-br-m','bar',d.br.map(x=>x.b),[{data:d.br.map(x=>x.m),backgroundColor:d.br.map((_,i)=>p[Math.min(i<3?0:i<6?1:2,4)]),borderWidth:0,borderRadius:4}],{...barY,scales:{x:{ticks:{callback:v=>fmtK(v),font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+  }
+  // TICKET
+  if(vis('ticket')){
+    mk('c-'+sk+'-tkt','bar',d.tkt_pt.map(x=>x.l),[{label:'Promedio',data:d.tkt_pt.map(x=>x.avg),backgroundColor:p[0],borderWidth:0,borderRadius:4},{label:'Mediana',data:d.tkt_pt.map(x=>x.med),backgroundColor:p[2],borderWidth:0,borderRadius:4}],{scales:{y:{ticks:{callback:v=>fmtM(v),font:{size:10},color:'#888780'}},x:{ticks:{font:{size:11},color:'#888780'}}}});
+  }
+  // SLA
+  if(vis('sla')){
+    const slaC=d.sla_bkt.map((_,i)=>[p[0],p[0],p[0],p[1],p[1],p[2],p[3]][i]);
+    mk('c-'+sk+'-sla-bkt','bar',d.sla_bkt.map(x=>x.b),[{data:d.sla_bkt.map(x=>x.n),backgroundColor:slaC,borderWidth:0,borderRadius:4}],{scales:{x:{ticks:{autoSkip:false,font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+    mk('c-'+sk+'-sla-pt','bar',d.sla_pt.map(x=>x.l),[{label:'Prom',data:d.sla_pt.map(x=>x.avg),backgroundColor:p[0],borderWidth:0,borderRadius:4},{label:'Med',data:d.sla_pt.map(x=>x.med),backgroundColor:p[2],borderWidth:0,borderRadius:4}],{scales:{y:{ticks:{font:{size:10},color:'#888780'}},x:{ticks:{font:{size:11},color:'#888780'}}}});
+  }
+  // MENSUAL
+  if(vis('mensual')){
+    const ml=d.monthly.map(x=>x.m), mc=d.monthly.map(x=>x.c), mf=d.monthly.map(x=>x.f);
+    mk('c-'+sk+'-men-all','line',ml,[
+      {label:'Creadas',data:mc,borderColor:p[0],backgroundColor:p[0]+'20',fill:true,tension:.35,pointRadius:2,borderWidth:2},
+      {label:'Firmadas',data:mf,borderColor:p[2],backgroundColor:'transparent',tension:.35,pointRadius:2,borderWidth:2,borderDash:[5,3]}
+    ],{scales:{x:{ticks:{autoSkip:true,maxTicksLimit:15,maxRotation:40,font:{size:9},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+    const l12=d.monthly.slice(-12);
+    mk('c-'+sk+'-men-12','bar',l12.map(x=>x.m),[
+      {label:'Creadas',data:l12.map(x=>x.c),backgroundColor:p[0],borderWidth:0,borderRadius:4},
+      {label:'Firmadas',data:l12.map(x=>x.f),backgroundColor:p[2],borderWidth:0,borderRadius:4}
+    ],{scales:{x:{ticks:{autoSkip:false,font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+  }
+  // TA
+  if(vis('ta')){
+    mk('c-'+sk+'-ta-yr','bar',d.ta_yr.map(x=>String(x.y)),[{data:d.ta_yr.map(x=>x.n),backgroundColor:d.ta_yr.map((_,i)=>[p[1],p[0],p[1],p[0]][i%4]),borderWidth:0,borderRadius:4}],{scales:{x:{ticks:{font:{size:11},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+    mk('c-'+sk+'-ta-pt','doughnut',d.ta_pt.map(x=>x.l),[{data:d.ta_pt.map(x=>x.n),backgroundColor:p,borderWidth:0}],{cutout:'65%'});
+    mk('c-'+sk+'-ta-ag','bar',d.ta_ag.map(x=>x.a),[{data:d.ta_ag.map(x=>x.n),backgroundColor:'#C62828',borderWidth:0,borderRadius:4}],{...barY});
+  }
+  // LOST
+  if(vis('lost')){
+    mk('c-'+sk+'-lost-r','bar',d.lost_r.map(x=>x.r),[{data:d.lost_r.map(x=>x.n),backgroundColor:d.lost_r.map((_,i)=>['#888780',p[1],p[0],p[2],'#3588DD','#C62828'][i]||'#888780'),borderWidth:0,borderRadius:4}],{scales:{x:{ticks:{autoSkip:false,maxRotation:30,font:{size:9},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+    mk('c-'+sk+'-lost-ag','bar',d.lost_ag.map(x=>x.a),[{data:d.lost_ag.map(x=>x.n),backgroundColor:'#888780',borderWidth:0,borderRadius:4}],{...barY});
+    mk('c-'+sk+'-lost-pt','doughnut',d.lost_pt.map(x=>x.l),[{data:d.lost_pt.map(x=>x.n),backgroundColor:p,borderWidth:0}],{cutout:'65%'});
+  }
+}
+
+// ── COMPARATIVO CHARTS ───────────────────────────────────────────────────────
+function renderCmp(){
+  mk('c-cmp-pt-m','doughnut',['Integral','Jurídica','Premium'],[{data:[422,104,88],backgroundColor:['#1A5FA5','#3588DD','#85B7EB'],borderWidth:0}],{cutout:'65%'});
+  mk('c-cmp-pt-p','doughnut',['Jurídica','Integral','Premium'],[{data:[76,56,5],backgroundColor:['#534AB7','#7F77DD','#AFA9EC'],borderWidth:0}],{cutout:'65%'});
+  mk('c-cmp-tkt','bar',['Integral','Jurídica','Premium'],[
+    {label:'MICA prom',data:[16095,18758,18342],backgroundColor:'#1A5FA5',borderWidth:0,borderRadius:4},
+    {label:'MICA med', data:[12625,12875,16000],backgroundColor:'#85B7EB',borderWidth:0,borderRadius:4},
+    {label:'PYP prom', data:[23931,24060,21329],backgroundColor:'#534AB7',borderWidth:0,borderRadius:4},
+    {label:'PYP med',  data:[19400,21000,15000],backgroundColor:'#AFA9EC',borderWidth:0,borderRadius:4}
+  ],{scales:{y:{ticks:{callback:v=>fmtK(v),font:{size:10},color:'#888780'}},x:{ticks:{font:{size:11},color:'#888780'}}}});
+
+  const slaL=['Mismo día','1-3d','4-7d','8-14d','15-30d','31-60d','>60d'];
+  mk('c-cmp-sla','bar',slaL,[
+    {label:'MICA',data:[109,171,178,126,94,50,37],backgroundColor:'#1A5FA5',borderWidth:0,borderRadius:4},
+    {label:'PYP', data:[16,35,31,35,17,7,2],backgroundColor:'#534AB7',borderWidth:0,borderRadius:4}
+  ],{scales:{x:{ticks:{autoSkip:false,font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+
+  const menL=['May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26'];
+  mk('c-cmp-men','line',menL,[
+    {label:'MICA creadas', data:[52,63,84,83,75,66,63,81,83,77,96],borderColor:'#1A5FA5',backgroundColor:'#1A5FA520',fill:true,tension:.35,pointRadius:3,borderWidth:2},
+    {label:'MICA firmadas',data:[41,46,64,47,62,63,57,55,64,58,65],borderColor:'#85B7EB',backgroundColor:'transparent',tension:.35,pointRadius:2,borderWidth:2,borderDash:[5,3]},
+    {label:'PYP creadas',  data:[4,38,55,22,22,14,3,1,3,2,2],borderColor:'#534AB7',backgroundColor:'#534AB720',fill:true,tension:.35,pointRadius:3,borderWidth:2},
+    {label:'PYP firmadas', data:[1,21,49,24,20,17,4,2,3,2,1],borderColor:'#AFA9EC',backgroundColor:'transparent',tension:.35,pointRadius:2,borderWidth:2,borderDash:[5,3]}
+  ],{scales:{x:{ticks:{autoSkip:false,maxRotation:30,font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+
+  mk('c-cmp-ta-ag','bar',['Soy Rumi','AKA','Grupo Arvi','Otros'],[{data:[31,21,2,6],backgroundColor:['#C62828','#1A5FA5','#3588DD','#888780'],borderWidth:0,borderRadius:4}],{indexAxis:'y',scales:{x:{ticks:{font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+  mk('c-cmp-lost-p','bar',['Otro','No continuó','Prueba/test','Inq. desistió','No se firmó'],[{data:[12,4,2,1,1],backgroundColor:'#534AB7',borderWidth:0,borderRadius:4}],{indexAxis:'y',scales:{x:{ticks:{font:{size:10},color:'#888780'}},y:{ticks:{font:{size:10},color:'#888780'}}}});
+}
+
+// ── HTML BUILDERS ────────────────────────────────────────────────────────────
+const SECS=[
+  {id:'resumen',lbl:'Resumen'},
+  {id:'proteccion',lbl:'Protección'},
+  {id:'agencia',lbl:'Agencia'},
+  {id:'brokers',lbl:'Brokers'},
+  {id:'ticket',lbl:'Ticket'},
+  {id:'sla',lbl:'SLA'},
+  {id:'mensual',lbl:'Mensual'},
+  {id:'ta',lbl:'Term. Anticip.'},
+  {id:'lost',lbl:'Canceladas'}
+];
+
+function buildSegHTML(sk){
+  const d=D[sk]; const p=PC[sk]; const kc=d.kvcls; const cls=d.cls;
+  return `
+  <div class="stabs">
+    ${SECS.map((s,i)=>`<button onclick="showPanel('${sk}','${s.id}',this,'${cls}')" class="${i===0?cls:''}">${s.lbl}</button>`).join('')}
+  </div>
+  ${SECS.map(s=>`<div id="pnl-${sk}-${s.id}" class="panel${s.id==='resumen'?' active':''}">${panelHTML(sk,s.id,d,p,kc)}</div>`).join('')}
+  `;
+}
+
+function panelHTML(sk,sid,d,p,kc){
+  const ptC=p.slice(0,3);
+
+  if(sid==='resumen') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">Rentas activas</div><div class="kv ${kc}">${d.activa_n}</div><div class="ks">Contratos vigentes</div></div>
+    <div class="kpi"><div class="kl">Monto cartera</div><div class="kv ${kc}">${fmtK(d.activa_monto)}</div><div class="ks">Renta mensual total</div></div>
+    <div class="kpi"><div class="kl">Ticket promedio</div><div class="kv ${kc}">${fmtM(d.tkt_avg)}</div><div class="ks">Mediana ${fmtM(d.tkt_med)}</div></div>
+    <div class="kpi"><div class="kl">SLA promedio</div><div class="kv ${kc}">${d.sla_avg}d</div><div class="ks">Mediana ${d.sla_med} días</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Protección — contratos activos</div>
+      <div class="leg">${d.pt.map((x,i)=>`<span><span class="ld" style="background:${ptC[i]}"></span>${x.l} ${x.n} (${Math.round(x.n/d.activa_n*100)}%)</span>`).join('')}</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-r-pt"></canvas></div></div>
+    <div class="card"><div class="ct">Top agencias</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-r-ag"></canvas></div></div>
+    <div class="card"><div class="ct">Indicadores generales</div>
+      <div class="stat-grid">
+        <div class="stat-mini"><div class="stat-mini-v" style="color:${p[0]}">${d.hist_n}</div><div class="stat-mini-l">Hist. firmados</div></div>
+        <div class="stat-mini"><div class="stat-mini-v" style="color:var(--red)">${d.ta_n}</div><div class="stat-mini-l">Term. anticip.</div></div>
+        <div class="stat-mini"><div class="stat-mini-v" style="color:var(--gray)">${d.lost_n}</div><div class="stat-mini-l">Canceladas</div></div>
+      </div></div>
+    <div class="card"><div class="ct">Top brokers</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-r-br"></canvas></div></div>
+  </div>`;
+
+  if(sid==='proteccion') return `
+  <div class="krow">
+    ${d.pt.map((x,i)=>`<div class="kpi"><div class="kl">${x.l}</div><div class="kv" style="color:${ptC[i]}">${x.n}</div><div class="ks">${Math.round(x.n/d.activa_n*100)}% · ${fmtK(x.m)}</div></div>`).join('')}
+    <div class="kpi"><div class="kl">Total activas</div><div class="kv ${kc}">${d.activa_n}</div><div class="ks">${fmtK(d.activa_monto)}</div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="ct">Distribución contratos</div>
+      <div class="leg">${d.pt.map((x,i)=>`<span><span class="ld" style="background:${ptC[i]}"></span>${x.l}</span>`).join('')}</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-pt-n"></canvas></div></div>
+    <div class="card"><div class="ct">Monto por protección</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-pt-m"></canvas></div></div>
+    <div class="card"><div class="ct">Ticket prom vs mediana ($)</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-pt-tkt"></canvas></div></div>
+  </div>`;
+
+  if(sid==='agencia') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">Top agencia</div><div class="kv ${kc}" style="font-size:16px">${d.ag[0]?.a||'—'}</div><div class="ks">${d.ag[0]?.n||0} rentas activas</div></div>
+    <div class="kpi"><div class="kl">2ª agencia</div><div class="kv ${kc}" style="font-size:16px">${d.ag[1]?.a||'—'}</div><div class="ks">${d.ag[1]?.n||0} rentas activas</div></div>
+    <div class="kpi"><div class="kl">Agencias activas</div><div class="kv ${kc}">${d.ag.length}+</div><div class="ks">Con cartera vigente</div></div>
+    <div class="kpi"><div class="kl">Mayor monto</div><div class="kv ${kc}" style="font-size:16px">${[...d.ag].sort((a,b)=>b.m-a.m)[0]?.a||'—'}</div><div class="ks">${fmtK([...d.ag].sort((a,b)=>b.m-a.m)[0]?.m||0)}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card full"><div class="ct">Contratos activos por agencia</div>
+      <div style="position:relative;height:${Math.max(220,d.ag.length*36)}px"><canvas id="c-${sk}-ag-n"></canvas></div></div>
+    <div class="card full"><div class="ct">Monto mensual por agencia ($)</div>
+      <div style="position:relative;height:${Math.max(220,d.ag.length*36)}px"><canvas id="c-${sk}-ag-m"></canvas></div></div>
+  </div>`;
+
+  if(sid==='brokers') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">#1 broker</div><div class="kv ${kc}" style="font-size:15px">${d.br[0]?.b||'—'}</div><div class="ks">${d.br[0]?.n||0} contratos</div></div>
+    <div class="kpi"><div class="kl">#2 broker</div><div class="kv ${kc}" style="font-size:15px">${d.br[1]?.b||'—'}</div><div class="ks">${d.br[1]?.n||0} contratos</div></div>
+    <div class="kpi"><div class="kl">#3 broker</div><div class="kv ${kc}" style="font-size:15px">${d.br[2]?.b||'—'}</div><div class="ks">${d.br[2]?.n||0} contratos</div></div>
+    <div class="kpi"><div class="kl">Mayor monto</div><div class="kv ${kc}" style="font-size:14px">${[...d.br].sort((a,b)=>b.m-a.m)[0]?.b||'—'}</div><div class="ks">${fmtK([...d.br].sort((a,b)=>b.m-a.m)[0]?.m||0)}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card full"><div class="ct">Top 10 brokers — contratos históricos</div>
+      <div style="position:relative;height:320px"><canvas id="c-${sk}-br-n"></canvas></div></div>
+    <div class="card full"><div class="ct">Top 10 brokers — monto total ($)</div>
+      <div style="position:relative;height:320px"><canvas id="c-${sk}-br-m"></canvas></div></div>
+  </div>`;
+
+  if(sid==='ticket') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">Promedio</div><div class="kv ${kc}">${fmtM(d.tkt_avg)}</div><div class="ks">Cartera activa</div></div>
+    <div class="kpi"><div class="kl">Mediana</div><div class="kv ${kc}">${fmtM(d.tkt_med)}</div><div class="ks">50% abajo de este valor</div></div>
+    <div class="kpi"><div class="kl">Mínimo activo</div><div class="kv ${kc}">${fmtM(d.tkt_mn)}</div><div class="ks">Renta más baja</div></div>
+    <div class="kpi"><div class="kl">Máximo activo</div><div class="kv ${kc}">${fmtM(d.tkt_mx)}</div><div class="ks">Renta más alta</div></div>
+  </div>
+  <div class="g2">
+    <div class="card full"><div class="ct">Promedio y mediana por protección ($)</div>
+      <div class="leg"><span><span class="ld" style="background:${p[0]}"></span>Promedio</span><span><span class="ld" style="background:${p[2]}"></span>Mediana</span></div>
+      <div style="position:relative;height:260px"><canvas id="c-${sk}-tkt"></canvas></div></div>
+  </div>`;
+
+  if(sid==='sla') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">Promedio</div><div class="kv ${kc}">${d.sla_avg}d</div><div class="ks">Creación → firma</div></div>
+    <div class="kpi"><div class="kl">Mediana</div><div class="kv ${kc}">${d.sla_med}d</div><div class="ks">La mitad firma antes</div></div>
+    <div class="kpi"><div class="kl">Firman en ≤7 días</div><div class="kv ${kc}">${Math.round(d.sla_bkt.slice(0,3).reduce((s,x)=>s+x.n,0)/d.sla_bkt.reduce((s,x)=>s+x.n,0)*100)}%</div><div class="ks">${d.sla_bkt.slice(0,3).reduce((s,x)=>s+x.n,0)} contratos</div></div>
+    <div class="kpi"><div class="kl">Tardan +60 días</div><div class="kv red">${d.sla_bkt[6]?.n||0}</div><div class="ks">contratos</div></div>
+  </div>
+  <div class="g2">
+    <div class="card full"><div class="ct">Distribución por tiempo hasta firma</div>
+      <div style="position:relative;height:250px"><canvas id="c-${sk}-sla-bkt"></canvas></div></div>
+    <div class="card full"><div class="ct">SLA por tipo de protección (días)</div>
+      <div class="leg"><span><span class="ld" style="background:${p[0]}"></span>Promedio</span><span><span class="ld" style="background:${p[2]}"></span>Mediana</span></div>
+      <div style="position:relative;height:200px"><canvas id="c-${sk}-sla-pt"></canvas></div></div>
+  </div>`;
+
+  if(sid==='mensual') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">Pico creaciones</div><div class="kv ${kc}">${Math.max(...d.monthly.map(x=>x.c))}</div><div class="ks">${d.monthly.find(x=>x.c===Math.max(...d.monthly.map(m=>m.c)))?.m||'—'}</div></div>
+    <div class="kpi"><div class="kl">Pico firmas</div><div class="kv ${kc}">${Math.max(...d.monthly.map(x=>x.f))}</div><div class="ks">${d.monthly.find(x=>x.f===Math.max(...d.monthly.map(m=>m.f)))?.m||'—'}</div></div>
+    <div class="kpi"><div class="kl">Prom. creaciones/mes</div><div class="kv ${kc}">${Math.round(d.monthly.reduce((s,x)=>s+x.c,0)/d.monthly.length)}</div><div class="ks">histórico</div></div>
+    <div class="kpi"><div class="kl">Prom. firmas/mes</div><div class="kv ${kc}">${Math.round(d.monthly.reduce((s,x)=>s+x.f,0)/d.monthly.length)}</div><div class="ks">histórico</div></div>
+  </div>
+  <div class="g2">
+    <div class="card full"><div class="ct">Creaciones vs firmas — histórico completo</div>
+      <div class="leg"><span><span class="ld" style="background:${p[0]}"></span>Creadas</span><span><span class="ld" style="background:${p[2]}"></span>Firmadas (---)</span></div>
+      <div style="position:relative;height:270px"><canvas id="c-${sk}-men-all"></canvas></div></div>
+    <div class="card full"><div class="ct">Últimos 12 meses</div>
+      <div class="leg"><span><span class="ld" style="background:${p[0]}"></span>Creadas</span><span><span class="ld" style="background:${p[2]}"></span>Firmadas</span></div>
+      <div style="position:relative;height:240px"><canvas id="c-${sk}-men-12"></canvas></div></div>
+  </div>`;
+
+  if(sid==='ta') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">Total TA</div><div class="kv red">${d.ta_n}</div><div class="ks">${Math.round(d.ta_n/d.hist_n*100)}% del histórico firmado</div></div>
+    <div class="kpi"><div class="kl">Duración promedio</div><div class="kv red">${d.ta_dur}m</div><div class="ks">antes de terminar</div></div>
+    <div class="kpi"><div class="kl">Ticket prom. TA</div><div class="kv red">${fmtM(d.ta_tkt)}</div><div class="ks">vs ${fmtM(d.tkt_avg)} cartera</div></div>
+    <div class="kpi"><div class="kl">Mayor agencia</div><div class="kv red" style="font-size:16px">${d.ta_ag[0]?.a||'—'}</div><div class="ks">${d.ta_ag[0]?.n||0} casos</div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="ct">TA por año</div>
+      <div style="position:relative;height:210px"><canvas id="c-${sk}-ta-yr"></canvas></div></div>
+    <div class="card"><div class="ct">TA por protección</div>
+      <div class="leg">${d.ta_pt.map((x,i)=>`<span><span class="ld" style="background:${ptC[i]}"></span>${x.l} ${x.n}</span>`).join('')}</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-ta-pt"></canvas></div></div>
+    <div class="card"><div class="ct">TA por agencia</div>
+      <div style="position:relative;height:210px"><canvas id="c-${sk}-ta-ag"></canvas></div></div>
+  </div>`;
+
+  if(sid==='lost') return `
+  <div class="krow">
+    <div class="kpi"><div class="kl">Total canceladas</div><div class="kv gray">${d.lost_n}</div><div class="ks">${Math.round(d.lost_n/d.hist_n*100)}% del histórico</div></div>
+    <div class="kpi"><div class="kl">Ticket prom. lost</div><div class="kv gray">${fmtM(d.lost_tkt)}</div><div class="ks">vs ${fmtM(d.tkt_avg)} cartera</div></div>
+    <div class="kpi"><div class="kl">Días hasta cancelar</div><div class="kv gray">${d.lost_dias}d</div><div class="ks">promedio</div></div>
+    <div class="kpi"><div class="kl">Mayor agencia</div><div class="kv gray" style="font-size:16px">${d.lost_ag[0]?.a||'—'}</div><div class="ks">${d.lost_ag[0]?.n||0} casos</div></div>
+  </div>
+  <div class="g3">
+    <div class="card full"><div class="ct">Razón de cancelación</div>
+      <div style="position:relative;height:220px"><canvas id="c-${sk}-lost-r"></canvas></div></div>
+    <div class="card"><div class="ct">Por agencia</div>
+      <div style="position:relative;height:200px"><canvas id="c-${sk}-lost-ag"></canvas></div></div>
+    <div class="card"><div class="ct">Por protección</div>
+      <div class="leg">${d.lost_pt.map((x,i)=>`<span><span class="ld" style="background:${ptC[i]}"></span>${x.l} ${x.n}</span>`).join('')}</div>
+      <div style="position:relative;height:190px"><canvas id="c-${sk}-lost-pt"></canvas></div></div>
+  </div>`;
+
+  return '';
+}
+
+function buildCmpHTML(){
+  return `
+  <div style="display:grid;grid-template-columns:1fr 120px 1fr;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--border);margin-bottom:1.5rem">
+    <div style="padding:20px 24px;text-align:center;background:var(--blue)">
+      <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">MICA</div>
+      <div style="font-size:32px;font-weight:600;color:#fff">614</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px">rentas activas · $10.4M</div>
+    </div>
+    <div style="padding:20px 16px;text-align:center;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="font-size:18px;font-weight:600;color:var(--muted)">vs</div>
+      <div style="font-size:10px;color:var(--hint);margin-top:6px">Mar 2026</div>
+    </div>
+    <div style="padding:20px 24px;text-align:center;background:var(--purple)">
+      <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Punto y Paz</div>
+      <div style="font-size:32px;font-weight:600;color:#fff">137</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px">rentas activas · $3.3M</div>
+    </div>
+  </div>
+
+  <div class="sec-label">Indicadores clave</div>
+  <div class="card" style="margin-bottom:1.5rem;overflow:auto">
+    <table class="cmp-table">
+      <thead><tr><th style="width:32%">Métrica</th><th class="vm" style="color:var(--blue)">MICA</th><th class="vp" style="color:var(--purple)">Punto y Paz</th><th style="width:22%">Diferencia</th></tr></thead>
+      <tbody>
+        <tr><td class="metric">Rentas activas</td><td class="vm">614</td><td class="vp">137</td><td><span class="badge bm">MICA ×4.5</span></td></tr>
+        <tr><td class="metric">Monto cartera</td><td class="vm">$10.4M</td><td class="vp">$3.3M</td><td><span class="badge bm">MICA ×3.2</span></td></tr>
+        <tr><td class="metric">Ticket promedio</td><td class="vm">$16,868</td><td class="vp">$23,907</td><td><span class="badge bp">PYP +42%</span></td></tr>
+        <tr><td class="metric">Ticket mediana</td><td class="vm">$13,057</td><td class="vp">$20,000</td><td><span class="badge bp">PYP +53%</span></td></tr>
+        <tr><td class="metric">Renta mínima</td><td class="vm">$1,308</td><td class="vp">$5,000</td><td><span class="badge bp">PYP piso mayor</span></td></tr>
+        <tr><td class="metric">Renta máxima</td><td class="vm">$165,000</td><td class="vp">$140,000</td><td><span class="badge bm">MICA más amplio</span></td></tr>
+        <tr><td class="metric">SLA promedio</td><td class="vm">14.7 días</td><td class="vp">9.9 días</td><td><span class="badge bp">PYP 33% más rápido</span></td></tr>
+        <tr><td class="metric">SLA mediana</td><td class="vm">6 días</td><td class="vp">6 días</td><td><span class="badge bn">Igual</span></td></tr>
+        <tr><td class="metric">Tasa TA</td><td class="vm">15.2%</td><td class="vp">5.1%</td><td><span class="badge bp">PYP 3× mejor retención</span></td></tr>
+        <tr><td class="metric">Tasa Lost</td><td class="vm">20.4%</td><td class="vp">14.6%</td><td><span class="badge bp">PYP mejor conversión</span></td></tr>
+        <tr><td class="metric">Antigüedad</td><td class="vm">Mar 2023</td><td class="vp">May 2025</td><td><span class="badge bm">MICA 2+ años antes</span></td></tr>
+        <tr><td class="metric">Agencias activas</td><td class="vm">10+</td><td class="vp">2 (Avalo 97%)</td><td><span class="badge bm">MICA más diverso</span></td></tr>
+        <tr><td class="metric">Protección dominante</td><td class="vm">Integral (69%)</td><td class="vp">Jurídica (55%)</td><td><span class="badge bn">Perfil inverso</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-label">Protección — distribución cartera activa</div>
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card"><div class="ct">MICA</div>
+      <div class="leg"><span><span class="ld" style="background:#1A5FA5"></span>Integral 422 (69%)</span><span><span class="ld" style="background:#3588DD"></span>Jurídica 104 (17%)</span><span><span class="ld" style="background:#85B7EB"></span>Premium 88 (14%)</span></div>
+      <div style="position:relative;height:200px"><canvas id="c-cmp-pt-m"></canvas></div></div>
+    <div class="card"><div class="ct">Punto y Paz</div>
+      <div class="leg"><span><span class="ld" style="background:#534AB7"></span>Jurídica 76 (55%)</span><span><span class="ld" style="background:#7F77DD"></span>Integral 56 (41%)</span><span><span class="ld" style="background:#AFA9EC"></span>Premium 5 (4%)</span></div>
+      <div style="position:relative;height:200px"><canvas id="c-cmp-pt-p"></canvas></div></div>
+  </div>
+
+  <div class="sec-label">Ticket promedio por protección — MICA vs Punto y Paz</div>
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card full">
+      <div class="ct">Promedio y mediana por protección ($)</div>
+      <div class="leg"><span><span class="ld" style="background:#1A5FA5"></span>MICA prom</span><span><span class="ld" style="background:#85B7EB"></span>MICA med</span><span><span class="ld" style="background:#534AB7"></span>PYP prom</span><span><span class="ld" style="background:#AFA9EC"></span>PYP med</span></div>
+      <div style="position:relative;height:250px"><canvas id="c-cmp-tkt"></canvas></div></div>
+  </div>
+
+  <div class="sec-label">SLA — distribución por tiempo hasta firma</div>
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card full">
+      <div class="ct">Contratos por bucket de SLA</div>
+      <div class="leg"><span><span class="ld" style="background:#1A5FA5"></span>MICA</span><span><span class="ld" style="background:#534AB7"></span>Punto y Paz</span></div>
+      <div style="position:relative;height:250px"><canvas id="c-cmp-sla"></canvas></div></div>
+  </div>
+
+  <div class="sec-label">Movimiento mensual — período común (May 2025 – Mar 2026)</div>
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card full">
+      <div class="ct">Creaciones y firmas por mes</div>
+      <div class="leg"><span><span class="ld" style="background:#1A5FA5"></span>MICA creadas</span><span><span class="ld" style="background:#85B7EB"></span>MICA firmadas (---)</span><span><span class="ld" style="background:#534AB7"></span>PYP creadas</span><span><span class="ld" style="background:#AFA9EC"></span>PYP firmadas (---)</span></div>
+      <div style="position:relative;height:280px"><canvas id="c-cmp-men"></canvas></div></div>
+  </div>
+
+  <div class="sec-label">Terminaciones anticipadas y canceladas</div>
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="ct">TA — agencias MICA</div>
+      <div style="margin-bottom:14px">
+        <div class="rate-bar"><div class="rate-bar-label"><span>MICA</span><span style="color:var(--blue);font-weight:600">15.2%</span></div><div class="rate-bar-track"><div class="rate-bar-fill" style="width:76%;background:var(--blue)"></div></div></div>
+        <div class="rate-bar"><div class="rate-bar-label"><span>Punto y Paz</span><span style="color:var(--purple);font-weight:600">5.1%</span></div><div class="rate-bar-track"><div class="rate-bar-fill" style="width:25.5%;background:var(--purple)"></div></div></div>
+      </div>
+      <div style="position:relative;height:160px"><canvas id="c-cmp-ta-ag"></canvas></div></div>
+    <div class="card">
+      <div class="ct">Canceladas — razones Punto y Paz</div>
+      <div style="margin-bottom:14px">
+        <div class="rate-bar"><div class="rate-bar-label"><span>MICA</span><span style="color:var(--blue);font-weight:600">20.4%</span></div><div class="rate-bar-track"><div class="rate-bar-fill" style="width:100%;background:var(--blue)"></div></div></div>
+        <div class="rate-bar"><div class="rate-bar-label"><span>Punto y Paz</span><span style="color:var(--purple);font-weight:600">14.6%</span></div><div class="rate-bar-track"><div class="rate-bar-fill" style="width:71.6%;background:var(--purple)"></div></div></div>
+      </div>
+      <div style="position:relative;height:160px"><canvas id="c-cmp-lost-p"></canvas></div></div>
+  </div>
+
+  <div class="sec-label">Insights clave</div>
+  <div class="insight blue"><b>Ticket:</b> Punto y Paz opera en un segmento 42% más caro en promedio ($23,907 vs $16,868). El piso mínimo de $5,000 vs $1,308 confirma que PYP no tiene rentas de bajo costo.</div>
+  <div class="insight"><b>Protección:</b> MICA es dominantemente Integral (69%), mientras PYP invierte el perfil — Jurídica lidera (55%). Son segmentos de cliente distintos con distinto perfil de riesgo.</div>
+  <div class="insight"><b>Retención:</b> PYP tiene tasa de TA de solo 5.1% vs 15.2% de MICA. Aunque PYP es más nuevo y los contratos no han llegado a vencimiento, la diferencia es relevante.</div>
+  <div class="insight"><b>Velocidad:</b> SLA promedio de PYP es 9.9 días vs 14.7 de MICA, pero la mediana es igual (6d). El promedio de MICA sube por casos lentos, no por el grueso del negocio.</div>
+  <div class="insight red"><b>Concentración PYP:</b> 133 de 137 rentas activas vienen de Avalo (97%). Si esa relación se rompe, la cartera de PYP desaparece casi por completo.</div>
+  `;
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+function showSeg(sk, btn, cls){
+  document.querySelectorAll('.seg').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.main-tabs button').forEach(b=>b.className='');
+  document.getElementById('seg-'+sk).classList.add('active');
+  btn.className=cls;
+  if(sk==='c') setTimeout(renderCmp,80);
+  else setTimeout(()=>renderCharts(sk),80);
+}
+
+function showPanel(sk, pid, btn, cls){
+  document.querySelectorAll('#seg-'+sk+' .panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#seg-'+sk+' .stabs button').forEach(b=>b.className='');
+  document.getElementById('pnl-'+sk+'-'+pid).classList.add('active');
+  btn.className=cls;
+  setTimeout(()=>renderCharts(sk, pid), 80);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+['g','m','p'].forEach(sk=>{
+  document.getElementById('seg-'+sk).innerHTML=buildSegHTML(sk);
+});
+document.getElementById('seg-c').innerHTML=buildCmpHTML();
+setTimeout(()=>renderCharts('g'),120);
+</script>
+</body>
+</html>
